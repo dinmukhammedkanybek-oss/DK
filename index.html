@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrainLab — Логика и интеллект</title>
+  <style>
+    :root {
+      --bg-color: #111317;
+      --card-bg: #181b20;
+      --card-hover: #1f232a;
+      --accent: #6384ff;
+      --success: #34a853;
+      --error: #d9534f;
+      --text-main: #eceef2;
+      --text-muted: #8b929e;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 840px;
+    }
+
+    /* Шапка и логотип */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      margin-bottom: 40px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-main);
+    }
+
+    .logo-icon {
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .logo:hover .logo-icon {
+      transform: rotate(90deg);
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .logo-text span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-badge {
+      background: var(--bg-color);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stat-badge strong {
+      color: var(--text-main);
+      margin-left: 4px;
+      font-weight: 600;
+    }
+
+    /* Экраны */
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 36px;
+    }
+
+    /* Карточки игр */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .game-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .card-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .game-card h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .game-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .btn-play {
+      color: var(--text-main);
+      font-weight: 500;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+
+    .game-card:hover .btn-play {
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    /* Игровая зона */
+    .game-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .btn-back {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .btn-back:hover {
+      color: var(--text-main);
+      background: var(--card-hover);
+    }
+
+    .timer, .round-score {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .timer span, .round-score span {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .game-box {
+      background: var(--card-bg);
+      padding: 44px 24px;
+      border-radius: 16px;
+      text-align: center;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hint-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .question {
+      font-size: 2.25rem;
+      font-weight: 600;
+      margin: 20px 0 32px;
+      letter-spacing: 0.5px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .option-btn {
+      background: var(--bg-color);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 14px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    /* Ввод ответа */
+    .input-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    input[type="number"] {
+      background: var(--bg-color);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      width: 160px;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 500;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      min-height: 22px;
+    }
+
+    .feedback.ok { color: var(--success); }
+    .feedback.err { color: var(--error); }
+
+    /* Матрица памяти */
+    .memory-grid {
+      display: grid;
+      gap: 8px;
+      max-width: 300px;
+      margin: 24px auto 0;
+    }
+
+    .mem-cell {
+      aspect-ratio: 1;
+      background: var(--bg-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mem-cell.highlight {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .mem-cell.wrong {
+      background: var(--error);
+      border-color: var(--error);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="logo" onclick="showMenu()">
+        <!-- Минималистичный SVG-логотип -->
+        <svg class="logo-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="9" height="9" rx="2.5" stroke="currentColor" stroke-width="2"/>
+          <rect x="16" y="3" width="9" height="9" rx="2.5" stroke="currentColor" stroke-width="2"/>
+          <rect x="3" y="16" width="9" height="9" rx="2.5" stroke="currentColor" stroke-width="2"/>
+          <circle cx="20.5" cy="20.5" r="4.5" fill="var(--accent)"/>
+        </svg>
+        <span class="logo-text">Brain<span>Lab</span></span>
+      </div>
+
+      <div class="stats">
+        <div class="stat-badge">Очки: <strong id="total-score">0</strong></div>
+        <div class="stat-badge">IQ: <strong id="iq-level">100</strong></div>
+      </div>
+    </header>
+
+    <!-- Главное меню -->
+    <main id="menu-screen" class="screen active">
+      <h1>Тренажёр мышления</h1>
+      <p class="subtitle">Короткие сессии для развития счёта, логики и зрительной памяти</p>
+      
+      <div class="cards-grid">
+        <div class="game-card" onclick="startGame('math')">
+          <div class="card-tag">Арифметика</div>
+          <h3>Быстрый счёт</h3>
+          <p>Решение примеров на скорость. Сложность растёт с каждым правильным ответом.</p>
+          <span class="btn-play">Начать →</span>
+        </div>
+
+        <div class="game-card" onclick="startGame('sequence')">
+          <div class="card-tag">Анализ</div>
+          <h3>Числовые ряды</h3>
+          <p>Поиск закономерностей и вычисление следующего элемента последовательности.</p>
+          <span class="btn-play">Начать →</span>
+        </div>
+
+        <div class="game-card" onclick="startGame('memory')">
+          <div class="card-tag">Внимание</div>
+          <h3>Матрица памяти</h3>
+          <p>Запоминание расположения активных ячеек на сетке за ограниченное время.</p>
+          <span class="btn-play">Начать →</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Экран игры: Математика -->
+    <section id="math-screen" class="screen game-screen">
+      <div class="game-top">
+        <button class="btn-back" onclick="showMenu()">← Назад</button>
+        <div class="timer"><span id="math-timer">30</span> сек</div>
+        <div class="round-score">Счёт: <span id="math-score">0</span></div>
+      </div>
+      <div class="game-box">
+        <div class="question" id="math-question">12 + 15 = ?</div>
+        <div class="options-grid" id="math-options"></div>
+        <div class="feedback" id="math-feedback"></div>
+      </div>
+    </section>
+
+    <!-- Экран игры: Логические последовательности -->
+    <section id="sequence-screen" class="screen game-screen">
+      <div class="game-top">
+        <button class="btn-back" onclick="showMenu()">← Назад</button>
+        <div class="round-score">Решено: <span id="seq-score">0</span></div>
+      </div>
+      <div class="game-box">
+        <p class="hint-text">Продолжите числовой ряд</p>
+        <div class="question" id="seq-question">2, 4, 8, 16, ?</div>
+        <div class="input-group">
+          <input type="number" id="seq-input" placeholder="Ответ" autocomplete="off">
+          <button class="btn-primary" onclick="checkSequence()">Проверить</button>
+        </div>
+        <div class="feedback" id="seq-feedback"></div>
+      </div>
+    </section>
+
+    <!-- Экран игры: Матрица памяти -->
+    <section id="memory-screen" class="screen game-screen">
+      <div class="game-top">
+        <button class="btn-back" onclick="showMenu()">← Назад</button>
+        <div class="round-score">Уровень: <span id="mem-level">1</span></div>
+      </div>
+      <div class="game-box">
+        <p class="hint-text" id="mem-status">Запомните клетки...</p>
+        <div class="memory-grid" id="memory-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Глобальное состояние игрока (сохраняется в localStorage)
+    let totalScore = parseInt(localStorage.getItem('brainlab_score')) || 0;
+    updateHeaderStats();
+
+    function addPoints(points) {
+      totalScore += points;
+      localStorage.setItem('brainlab_score', totalScore);
+      updateHeaderStats();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('total-score').textContent = totalScore;
+      const iq = 100 + Math.floor(totalScore / 50);
+      document.getElementById('iq-level').textContent = iq;
+    }
+
+    // Навигация между экранами
+    let mathInterval = null;
+
+    function showMenu() {
+      clearInterval(mathInterval);
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('menu-screen').classList.add('active');
+    }
+
+    function startGame(type) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`${type}-screen`).classList.add('active');
+
+      if (type === 'math') initMathGame();
+      if (type === 'sequence') initSequenceGame();
+      if (type === 'memory') initMemoryGame();
+    }
+
+    /* ==========================================
+       ИГРА 1: БЫСТРЫЙ СЧЁТ
+       ========================================== */
+    let mathScore = 0;
+    let mathTime = 30;
+    let currentMathAnswer = 0;
+
+    function initMathGame() {
+      mathScore = 0;
+      mathTime = 30;
+      document.getElementById('math-score').textContent = mathScore;
+      document.getElementById('math-timer').textContent = mathTime;
+      document.getElementById('math-feedback').textContent = '';
+      
+      generateMathQuestion();
+
+      clearInterval(mathInterval);
+      mathInterval = setInterval(() => {
+        mathTime--;
+        document.getElementById('math-timer').textContent = mathTime;
+        if (mathTime <= 0) {
+          clearInterval(mathInterval);
+          document.getElementById('math-question').textContent = `Время вышло! Итог: ${mathScore}`;
+          document.getElementById('math-options').innerHTML = 
+            `<button class="btn-primary" style="grid-column: span 2" onclick="initMathGame()">Сыграть ещё</button>`;
+        }
+      }, 1000);
+    }
+
+    function generateMathQuestion() {
+      const ops = ['+', '-', '*'];
+      const op = ops[Math.floor(Math.random() * (mathScore > 5 ? 3 : 2))];
+      let a, b;
+
+      if (op === '*') {
+        a = Math.floor(Math.random() * 11) + 2;
+        b = Math.floor(Math.random() * 11) + 2;
+        currentMathAnswer = a * b;
+      } else {
+        a = Math.floor(Math.random() * 40) + 10;
+        b = Math.floor(Math.random() * 30) + 5;
+        if (op === '-' && a < b) [a, b] = [b, a];
+        currentMathAnswer = op === '+' ? a + b : a - b;
+      }
+
+      document.getElementById('math-question').textContent = `${a} ${op === '*' ? '×' : op} ${b} = ?`;
+
+      const answers = new Set([currentMathAnswer]);
+      while (answers.size < 4) {
+        const offset = Math.floor(Math.random() * 15) - 7;
+        if (offset !== 0 && currentMathAnswer + offset >= 0) {
+          answers.add(currentMathAnswer + offset);
+        }
+      }
+
+      const optionsContainer = document.getElementById('math-options');
+      optionsContainer.innerHTML = '';
+      Array.from(answers).sort(() => Math.random() - 0.5).forEach(ans => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = ans;
+        btn.onclick = () => checkMathAnswer(ans);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkMathAnswer(selected) {
+      if (mathTime <= 0) return;
+      const fb = document.getElementById('math-feedback');
+      if (selected === currentMathAnswer) {
+        mathScore++;
+        addPoints(10);
+        document.getElementById('math-score').textContent = mathScore;
+        fb.textContent = 'Верно! +10 очков';
+        fb.className = 'feedback ok';
+        generateMathQuestion();
+      } else {
+        fb.textContent = `Ошибка! Правильно: ${currentMathAnswer}`;
+        fb.className = 'feedback err';
+        generateMathQuestion();
+      }
+    }
+
+    /* ==========================================
+       ИГРА 2: IQ-ПОСЛЕДОВАТЕЛЬНОСТИ
+       ========================================== */
+    let seqScore = 0;
+    let currentSeqAnswer = 0;
+
+    function initSequenceGame() {
+      seqScore = 0;
+      document.getElementById('seq-score').textContent = seqScore;
+      document.getElementById('seq-feedback').textContent = '';
+      generateSequence();
+    }
+
+    function generateSequence() {
+      const type = Math.floor(Math.random() * 4);
+      let seq = [];
+
+      if (type === 0) {
+        const start = Math.floor(Math.random() * 15) + 1;
+        const step = Math.floor(Math.random() * 9) + 3;
+        for (let i = 0; i < 4; i++) seq.push(start + step * i);
+        currentSeqAnswer = start + step * 4;
+      } else if (type === 1) {
+        const start = Math.floor(Math.random() * 4) + 2;
+        const mult = Math.floor(Math.random() * 2) + 2;
+        for (let i = 0; i < 4; i++) seq.push(start * Math.pow(mult, i));
+        currentSeqAnswer = start * Math.pow(mult, 4);
+      } else if (type === 2) {
+        let val = Math.floor(Math.random() * 10) + 1;
+        let step = 2;
+        for (let i = 0; i < 4; i++) {
+          seq.push(val);
+          val += step;
+          step += 2;
+        }
+        currentSeqAnswer = val;
+      } else {
+        const offset = Math.floor(Math.random() * 5);
+        for (let i = 1; i <= 4; i++) seq.push((i + offset) * (i + offset));
+        currentSeqAnswer = (5 + offset) * (5 + offset);
+      }
+
+      document.getElementById('seq-question').textContent = `${seq.join(', ')}, ?`;
+      document.getElementById('seq-input').value = '';
+      document.getElementById('seq-input').focus();
+    }
+
+    function checkSequence() {
+      const userVal = parseInt(document.getElementById('seq-input').value);
+      const fb = document.getElementById('seq-feedback');
+      if (isNaN(userVal)) return;
+
+      if (userVal === currentSeqAnswer) {
+        seqScore++;
+        addPoints(25);
+        document.getElementById('seq-score').textContent = seqScore;
+        fb.textContent = 'Отлично! Логика сработала (+25 очков)';
+        fb.className = 'feedback ok';
+        setTimeout(() => {
+          fb.textContent = '';
+          generateSequence();
+        }, 900);
+      } else {
+        fb.textContent = `Неверно. Правильный ответ был: ${currentSeqAnswer}`;
+        fb.className = 'feedback err';
+        setTimeout(() => {
+          fb.textContent = '';
+          generateSequence();
+        }, 1500);
+      }
+    }
+
+    document.getElementById('seq-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkSequence();
+    });
+
+    /* ==========================================
+       ИГРА 3: МАТРИЦА ПАМЯТИ
+       ========================================== */
+    let memLevel = 1;
+    let targetCells = [];
+    let userCells = [];
+    let canClickGrid = false;
+
+    function initMemoryGame() {
+      memLevel = 1;
+      startMemoryRound();
+    }
+
+    function startMemoryRound() {
+      canClickGrid = false;
+      userCells = [];
+      targetCells = [];
+      document.getElementById('mem-level').textContent = memLevel;
+      document.getElementById('mem-status').textContent = 'Запомните клетки...';
+
+      const gridSize = memLevel < 3 ? 3 : memLevel < 6 ? 4 : 5;
+      const totalCells = gridSize * gridSize;
+      const cellsToRemember = Math.min(memLevel + 2, Math.floor(totalCells * 0.6));
+
+      while (targetCells.length < cellsToRemember) {
+        const rand = Math.floor(Math.random() * totalCells);
+        if (!targetCells.includes(rand)) targetCells.push(rand);
+      }
+
+      const grid = document.getElementById('memory-grid');
+      grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+      grid.innerHTML = '';
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'mem-cell';
+        if (targetCells.includes(i)) cell.classList.add('highlight');
+        cell.onclick = () => handleCellClick(i, cell);
+        grid.appendChild(cell);
+      }
+
+      setTimeout(() => {
+        document.querySelectorAll('.mem-cell').forEach(c => c.classList.remove('highlight'));
+        document.getElementById('mem-status').textContent = 'Повторите комбинацию';
+        canClickGrid = true;
+      }, 1800);
+    }
+
+    function handleCellClick(index, cellElement) {
+      if (!canClickGrid || userCells.includes(index)) return;
+
+      if (targetCells.includes(index)) {
+        cellElement.classList.add('highlight');
+        userCells.push(index);
+
+        if (userCells.length === targetCells.length) {
+          canClickGrid = false;
+          addPoints(30);
+          document.getElementById('mem-status').textContent = 'Верно! +30 очков';
+          memLevel++;
+          setTimeout(startMemoryRound, 1000);
+        }
+      } else {
+        canClickGrid = false;
+        cellElement.classList.add('wrong');
+        document.getElementById('mem-status').textContent = 'Ошибка. Возврат на 1 уровень...';
+        memLevel = 1;
+        setTimeout(startMemoryRound, 1300);
+      }
+    }
+  </script>
+</body>
+</html>
